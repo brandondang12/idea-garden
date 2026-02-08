@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Idea Garden 🌱</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    :root {
+      --bg: #0f1a14;
+      --bg-light: #1a2a20;
+      --card: #1e3028;
+      --card-hover: #243830;
+      --accent: #7cb587;
+      --accent-soft: rgba(124, 181, 135, 0.12);
+      --accent-glow: rgba(124, 181, 135, 0.3);
+      --text: #e8f0ea;
+      --text-dim: #8a9f8e;
+      --text-muted: #5a6f5e;
+      --border: rgba(124, 181, 135, 0.1);
+      --seed: #a8d5a2;
+      --sprout: #7cb587;
+      --growing: #5ba86c;
+      --ready: #e8c547;
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    body {
+      font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* Header */
+    .header {
+      padding: 40px 0 24px;
+      text-align: center;
+    }
+    .header h1 {
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.5px;
+      margin-bottom: 4px;
+    }
+    .header h1 span { color: var(--accent); }
+    .header .subtitle {
+      color: var(--text-dim);
+      font-size: 14px;
+    }
+
+    /* Capture Area */
+    .capture {
+      background: var(--bg-light);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .capture textarea {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 16px;
+      font-family: inherit;
+      resize: none;
+      outline: none;
+      min-height: 80px;
+      line-height: 1.6;
+    }
+    .capture textarea::placeholder {
+      color: var(--text-muted);
+    }
+    .capture-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .tag-select {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tag-btn {
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-dim);
+      transition: all 0.2s;
+    }
+    .tag-btn:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .tag-btn.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .plant-btn {
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      background: var(--accent);
+      color: var(--bg);
+      transition: all 0.2s;
+    }
+    .plant-btn:hover {
+      transform: scale(1.02);
+      box-shadow: 0 4px 20px var(--accent-glow);
+    }
+    .plant-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 20px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      padding: 10px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+      background: transparent;
+      color: var(--text-dim);
+      border: 1px solid transparent;
+    }
+    .tab:hover { color: var(--text); background: var(--bg-light); }
+    .tab.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(124, 181, 135, 0.2);
+    }
+    .tab .count {
+      display: inline-block;
+      background: rgba(255,255,255,0.1);
+      border-radius: 10px;
+      padding: 1px 7px;
+      font-size: 11px;
+      margin-left: 4px;
+    }
+    .tab.active .count { background: rgba(124, 181, 135, 0.2); }
+
+    /* Garden Walk Banner */
+    .garden-walk {
+      background: linear-gradient(135deg, var(--accent-soft), rgba(232, 197, 71, 0.08));
+      border: 1px solid rgba(124, 181, 135, 0.15);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .garden-walk h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .garden-walk p {
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+    .garden-walk-btn {
+      margin-top: 12px;
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--accent);
+      background: transparent;
+      color: var(--accent);
+      transition: all 0.2s;
+    }
+    .garden-walk-btn:hover {
+      background: var(--accent);
+      color: var(--bg);
+    }
+
+    /* Ideas List */
+    .ideas-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-bottom: 100px;
+    }
+
+    .idea-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .idea-card:hover {
+      background: var(--card-hover);
+      border-color: rgba(124, 181, 135, 0.2);
+      transform: translateY(-1px);
+    }
+    .idea-content {
+      font-size: 15px;
+      line-height: 1.6;
+      margin-bottom: 12px;
+      white-space: pre-wrap;
+    }
+    .idea-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .idea-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .idea-tag {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .idea-tag.essay { background: rgba(147, 130, 255, 0.15); color: #9382ff; }
+    .idea-tag.work { background: rgba(74, 158, 255, 0.15); color: #4a9eff; }
+    .idea-tag.creative { background: rgba(255, 138, 201, 0.15); color: #ff8ac9; }
+    .idea-tag.explore { background: rgba(255, 183, 77, 0.15); color: #ffb74d; }
+    .idea-tag.composting { background: rgba(124, 181, 135, 0.15); color: var(--accent); }
+    
+    .idea-age {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .idea-stage {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+    .stage-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--seed);
+    }
+    .stage-dot.sprout { background: var(--sprout); }
+    .stage-dot.growing { background: var(--growing); }
+    .stage-dot.ready { background: var(--ready); }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-dim);
+    }
+    .empty-state .emoji { font-size: 48px; margin-bottom: 12px; }
+    .empty-state p { font-size: 14px; line-height: 1.6; }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal {
+      background: var(--bg-light);
+      border-radius: 24px 24px 0 0;
+      padding: 24px;
+      width: 100%;
+      max-width: 600px;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .modal-header h3 { font-size: 18px; font-weight: 600; }
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: var(--card);
+      color: var(--text-dim);
+      cursor: pointer;
+      font-size: 18px;
+    }
+    .modal textarea {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-size: 15px;
+      font-family: inherit;
+      padding: 12px;
+      resize: none;
+      outline: none;
+      min-height: 120px;
+      margin-bottom: 16px;
+    }
+    .modal textarea:focus {
+      border-color: var(--accent);
+    }
+    .modal-section {
+      margin-bottom: 16px;
+    }
+    .modal-section label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-dim);
+      margin-bottom: 8px;
+    }
+    .modal-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 20px;
+    }
+    .modal-actions button {
+      flex: 1;
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-save {
+      background: var(--accent);
+      color: var(--bg);
+      border: none;
+    }
+    .btn-delete {
+      background: transparent;
+      border: 1px solid rgba(255, 100, 100, 0.3);
+      color: #ff6464;
+    }
+
+    /* Reflection prompt */
+    .reflection {
+      background: var(--card);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+    .reflection-prompt {
+      font-size: 13px;
+      color: var(--text-dim);
+      font-style: italic;
+      margin-bottom: 8px;
+    }
+    .reflection-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      resize: none;
+      min-height: 60px;
+    }
+
+    /* Garden Walk Modal */
+    .walk-idea {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .walk-idea-content {
+      font-size: 16px;
+      line-height: 1.6;
+      margin-bottom: 12px;
+    }
+    .walk-idea-age {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .walk-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .walk-btn {
+      flex: 1;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-dim);
+      transition: all 0.2s;
+    }
+    .walk-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .walk-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--bg);
+    }
+    .walk-progress {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 16px;
+    }
+
+    @media (min-width: 600px) {
+      .container { padding: 0 24px; }
+      .header { padding: 60px 0 32px; }
+      .header h1 { font-size: 32px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>🌱 <span>Idea Garden</span></h1>
+    <div class="subtitle">Plant seeds. Let them grow.</div>
+  </div>
+
+  <div class="capture">
+    <textarea id="captureInput" placeholder="What's on your mind? A thought, a quote, a spark..."></textarea>
+    <div class="capture-footer">
+      <div class="tag-select" id="captureTagSelect">
+        <button class="tag-btn selected" data-tag="composting">🌱 Composting</button>
+        <button class="tag-btn" data-tag="essay">📝 Essay</button>
+        <button class="tag-btn" data-tag="work">💼 Work</button>
+        <button class="tag-btn" data-tag="creative">🎨 Creative</button>
+        <button class="tag-btn" data-tag="explore">🔍 Explore</button>
+      </div>
+      <button class="plant-btn" id="plantBtn" disabled>Plant</button>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <div class="tab active" data-tab="all">All <span class="count" id="count-all">0</span></div>
+    <div class="tab" data-tab="composting">🌱 Composting</div>
+    <div class="tab" data-tab="essay">📝 Essay</div>
+    <div class="tab" data-tab="work">💼 Work</div>
+    <div class="tab" data-tab="creative">🎨 Creative</div>
+    <div class="tab" data-tab="explore">🔍 Explore</div>
+  </div>
+
+  <div id="gardenWalk" class="garden-walk" style="display: none;">
+    <h3>🚶 Time for a Garden Walk?</h3>
+    <p>You have ideas that haven't been tended in a while.</p>
+    <button class="garden-walk-btn" onclick="startGardenWalk()">Take a Walk</button>
+  </div>
+
+  <div class="ideas-list" id="ideasList"></div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Tend this idea</h3>
+      <button class="modal-close" onclick="closeEditModal()">×</button>
+    </div>
+    <textarea id="editContent" placeholder="The original seed..."></textarea>
+    
+    <div class="reflection">
+      <div class="reflection-prompt">"What else connects to this?"</div>
+      <textarea class="reflection-input" id="editReflection" placeholder="Add your reflections..."></textarea>
+    </div>
+
+    <div class="modal-section">
+      <label>Tag</label>
+      <div class="modal-tags" id="editTagSelect">
+        <button class="tag-btn" data-tag="composting">🌱 Composting</button>
+        <button class="tag-btn" data-tag="essay">📝 Essay</button>
+        <button class="tag-btn" data-tag="work">💼 Work</button>
+        <button class="tag-btn" data-tag="creative">🎨 Creative</button>
+        <button class="tag-btn" data-tag="explore">🔍 Explore</button>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-delete" onclick="deleteIdea()">Delete</button>
+      <button class="btn-save" onclick="saveIdea()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Garden Walk Modal -->
+<div class="modal-overlay" id="walkModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>🚶 Garden Walk</h3>
+      <button class="modal-close" onclick="closeWalkModal()">×</button>
+    </div>
+    <div id="walkContent"></div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'idea-garden-ideas';
+
+let ideas = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+let currentTab = 'all';
+let editingId = null;
+let selectedCaptureTag = 'composting';
+let walkQueue = [];
+let walkIndex = 0;
+
+// Initialize
+document.addEventListener('DOMContentLoaded', () => {
+  render();
+  setupEventListeners();
+  checkGardenWalk();
+});
+
+function setupEventListeners() {
+  // Capture input
+  const input = document.getElementById('captureInput');
+  const plantBtn = document.getElementById('plantBtn');
+  
+  input.addEventListener('input', () => {
+    plantBtn.disabled = !input.value.trim();
+  });
+
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.metaKey) {
+      plantIdea();
+    }
+  });
+
+  plantBtn.addEventListener('click', plantIdea);
+
+  // Capture tag select
+  document.getElementById('captureTagSelect').addEventListener('click', (e) => {
+    const btn = e.target.closest('.tag-btn');
+    if (!btn) return;
+    document.querySelectorAll('#captureTagSelect .tag-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedCaptureTag = btn.dataset.tag;
+  });
+
+  // Edit tag select
+  document.getElementById('editTagSelect').addEventListener('click', (e) => {
+    const btn = e.target.closest('.tag-btn');
+    if (!btn) return;
+    document.querySelectorAll('#editTagSelect .tag-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+  });
+
+  // Tabs
+  document.getElementById('tabs').addEventListener('click', (e) => {
+    const tab = e.target.closest('.tab');
+    if (!tab) return;
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    currentTab = tab.dataset.tab;
+    render();
+  });
+
+  // Modal close on overlay click
+  document.getElementById('editModal').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) closeEditModal();
+  });
+  document.getElementById('walkModal').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) closeWalkModal();
+  });
+}
+
+function plantIdea() {
+  const input = document.getElementById('captureInput');
+  const content = input.value.trim();
+  if (!content) return;
+
+  const idea = {
+    id: Date.now(),
+    content,
+    tag: selectedCaptureTag,
+    reflection: '',
+    created: new Date().toISOString(),
+    lastTended: new Date().toISOString(),
+    tendCount: 0
+  };
+
+  ideas.unshift(idea);
+  save();
+  render();
+  
+  input.value = '';
+  document.getElementById('plantBtn').disabled = true;
+}
+
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(ideas));
+}
+
+function render() {
+  const list = document.getElementById('ideasList');
+  const filtered = currentTab === 'all' ? ideas : ideas.filter(i => i.tag === currentTab);
+  
+  document.getElementById('count-all').textContent = ideas.length;
+
+  if (filtered.length === 0) {
+    list.innerHTML = `
+      <div class="empty-state">
+        <div class="emoji">🌱</div>
+        <p>${currentTab === 'all' 
+          ? 'Your garden is empty.<br>Plant your first idea above.' 
+          : 'No ideas in this category yet.'}</p>
+      </div>
+    `;
+    return;
+  }
+
+  list.innerHTML = filtered.map(idea => {
+    const age = getAge(idea.created);
+    const stage = getStage(idea);
+    return `
+      <div class="idea-card" onclick="openEditModal(${idea.id})">
+        <div class="idea-content">${escapeHtml(idea.content)}</div>
+        ${idea.reflection ? `<div class="idea-content" style="color: var(--text-dim); font-size: 13px; border-left: 2px solid var(--accent); padding-left: 10px; margin-bottom: 12px;">${escapeHtml(idea.reflection)}</div>` : ''}
+        <div class="idea-meta">
+          <div class="idea-tags">
+            <span class="idea-tag ${idea.tag}">${getTagLabel(idea.tag)}</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <div class="idea-stage">
+              <span class="stage-dot ${stage}"></span>
+              ${stage}
+            </div>
+            <div class="idea-age">${age}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function getAge(dateStr) {
+  const days = Math.floor((Date.now() - new Date(dateStr).getTime()) / (1000 * 60 * 60 * 24));
+  if (days === 0) return 'today';
+  if (days === 1) return 'yesterday';
+  if (days < 7) return `${days} days ago`;
+  if (days < 30) return `${Math.floor(days / 7)} weeks ago`;
+  return `${Math.floor(days / 30)} months ago`;
+}
+
+function getStage(idea) {
+  const days = Math.floor((Date.now() - new Date(idea.created).getTime()) / (1000 * 60 * 60 * 24));
+  if (idea.tendCount >= 3 || idea.reflection.length > 100) return 'ready';
+  if (idea.tendCount >= 1 || days > 7) return 'growing';
+  if (days > 2) return 'sprout';
+  return 'seed';
+}
+
+function getTagLabel(tag) {
+  const labels = {
+    composting: '🌱 Composting',
+    essay: '📝 Essay',
+    work: '💼 Work',
+    creative: '🎨 Creative',
+    explore: '🔍 Explore'
+  };
+  return labels[tag] || tag;
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function openEditModal(id) {
+  const idea = ideas.find(i => i.id === id);
+  if (!idea) return;
+  
+  editingId = id;
+  document.getElementById('editContent').value = idea.content;
+  document.getElementById('editReflection').value = idea.reflection || '';
+  
+  document.querySelectorAll('#editTagSelect .tag-btn').forEach(btn => {
+    btn.classList.toggle('selected', btn.dataset.tag === idea.tag);
+  });
+  
+  document.getElementById('editModal').classList.add('show');
+}
+
+function closeEditModal() {
+  document.getElementById('editModal').classList.remove('show');
+  editingId = null;
+}
+
+function saveIdea() {
+  const idea = ideas.find(i => i.id === editingId);
+  if (!idea) return;
+  
+  idea.content = document.getElementById('editContent').value.trim();
+  idea.reflection = document.getElementById('editReflection').value.trim();
+  idea.tag = document.querySelector('#editTagSelect .tag-btn.selected')?.dataset.tag || idea.tag;
+  idea.lastTended = new Date().toISOString();
+  idea.tendCount = (idea.tendCount || 0) + 1;
+  
+  save();
+  render();
+  closeEditModal();
+  checkGardenWalk();
+}
+
+function deleteIdea() {
+  if (!confirm('Remove this idea from your garden?')) return;
+  ideas = ideas.filter(i => i.id !== editingId);
+  save();
+  render();
+  closeEditModal();
+}
+
+// Garden Walk
+function checkGardenWalk() {
+  const weekAgo = Date.now() - (7 * 24 * 60 * 60 * 1000);
+  const untended = ideas.filter(i => new Date(i.lastTended).getTime() < weekAgo);
+  document.getElementById('gardenWalk').style.display = untended.length >= 3 ? 'block' : 'none';
+}
+
+function startGardenWalk() {
+  const weekAgo = Date.now() - (7 * 24 * 60 * 60 * 1000);
+  walkQueue = ideas
+    .filter(i => new Date(i.lastTended).getTime() < weekAgo)
+    .sort((a, b) => new Date(a.lastTended) - new Date(b.lastTended))
+    .slice(0, 5);
+  
+  if (walkQueue.length === 0) return;
+  
+  walkIndex = 0;
+  renderWalkIdea();
+  document.getElementById('walkModal').classList.add('show');
+}
+
+function renderWalkIdea() {
+  if (walkIndex >= walkQueue.length) {
+    closeWalkModal();
+    return;
+  }
+  
+  const idea = walkQueue[walkIndex];
+  const age = getAge(idea.created);
+  
+  document.getElementById('walkContent').innerHTML = `
+    <div class="walk-idea">
+      <div class="walk-idea-content">${escapeHtml(idea.content)}</div>
+      <div class="walk-idea-age">Planted ${age} · Last tended ${getAge(idea.lastTended)}</div>
+    </div>
+    <div class="reflection">
+      <div class="reflection-prompt">"Is this still alive? What else connects to it?"</div>
+      <textarea class="reflection-input" id="walkReflection" placeholder="Add a thought...">${idea.reflection || ''}</textarea>
+    </div>
+    <div class="walk-actions">
+      <button class="walk-btn" onclick="skipWalkIdea()">Skip</button>
+      <button class="walk-btn" onclick="compostWalkIdea()">🍂 Compost</button>
+      <button class="walk-btn primary" onclick="tendWalkIdea()">🌱 Tend</button>
+    </div>
+    <div class="walk-progress">${walkIndex + 1} of ${walkQueue.length}</div>
+  `;
+}
+
+function tendWalkIdea() {
+  const idea = walkQueue[walkIndex];
+  idea.reflection = document.getElementById('walkReflection').value.trim();
+  idea.lastTended = new Date().toISOString();
+  idea.tendCount = (idea.tendCount || 0) + 1;
+  save();
+  walkIndex++;
+  renderWalkIdea();
+  render();
+}
+
+function skipWalkIdea() {
+  walkIndex++;
+  renderWalkIdea();
+}
+
+function compostWalkIdea() {
+  const idea = walkQueue[walkIndex];
+  ideas = ideas.filter(i => i.id !== idea.id);
+  save();
+  walkIndex++;
+  renderWalkIdea();
+  render();
+}
+
+function closeWalkModal() {
+  document.getElementById('walkModal').classList.remove('show');
+  walkQueue = [];
+  walkIndex = 0;
+  checkGardenWalk();
+}
+</script>
+</body>
+</html>
